@@ -8,6 +8,8 @@ struct Ergebnis {
     let sprache: String?        // nur bei „Automatisch“: von Whisper erkannt, z. B. "it"
     let audioSekunden: Double
     let rechenSekunden: Double
+    /// Whisper-Segmente mit Zeitstempeln (für Videos und Chat). Ergänzt, ändert nichts am Rest.
+    var segmente: [WhisperAntwort.Segment] = []
 }
 
 enum TranskriptionsFehler: LocalizedError {
@@ -50,6 +52,7 @@ enum Werkzeuge {
 
     static var ffmpeg: String? { finde(["ffmpeg"]) }
     static var whisper: String? { finde(["whisper-cli", "whisper-cpp"]) }
+    static var ytdlp: String? { finde(["yt-dlp"]) }
 
     /// Reihenfolge: Umgebungsvariable, Pfad aus der Info.plist (setzt einrichten.sh),
     /// Application Support.
@@ -75,6 +78,7 @@ enum Werkzeuge {
     static var einrichtungsProblem: String? {
         if ffmpeg == nil { return "ffmpeg fehlt. Installieren mit: brew install ffmpeg" }
         if whisper == nil { return "whisper.cpp fehlt. Installieren mit: brew install whisper-cpp" }
+        if ytdlp == nil { return "yt-dlp fehlt. Installieren mit: brew install yt-dlp" }
         if modell == nil { return "Whisper-Modell fehlt. Im Projektordner `bash einrichten.sh` ausführen." }
         return nil
     }
@@ -149,7 +153,8 @@ enum Transkription {
             // lohnt sich nur die tatsächlich erkannte.
             sprache: sprache == "auto" ? antwort.result?.language : nil,
             audioSekunden: audioSekunden,
-            rechenSekunden: rechenSekunden
+            rechenSekunden: rechenSekunden,
+            segmente: antwort.transcription
         )
     }
 

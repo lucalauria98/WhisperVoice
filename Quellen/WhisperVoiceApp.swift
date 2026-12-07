@@ -12,10 +12,11 @@ struct WhisperVoiceApp: App {
 
     var body: some Scene {
         Window("WhisperVoice", id: "haupt") {
-            Hauptansicht()
+            Wurzel()
                 .environmentObject(delegate.verlauf)
+                .environmentObject(delegate.videothek)
         }
-        .defaultSize(width: 580, height: 640)
+        .defaultSize(width: 1000, height: 700)
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("Audiodatei öffnen …") { delegate.verlauf.dateiauswahl = true }
@@ -33,6 +34,7 @@ struct WhisperVoiceApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let verlauf = Verlauf()
+    let videothek = Videothek()
 
     /// Dateien, die auf das Dock-Symbol gezogen oder per „Öffnen mit“ geöffnet werden.
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -164,7 +166,7 @@ final class Verlauf: ObservableObject {
                 eintraege[index].status = .laeuft(seit: Date())
 
                 let ergebnis = await Task.detached(priority: .userInitiated) {
-                    Result { try Transkription.ausfuehren(datei: datei, sprache: sprache) }
+                    Result { try Rechenplatz.belegt { try Transkription.ausfuehren(datei: datei, sprache: sprache) } }
                 }.value
 
                 // Während des Laufs entfernt? Dann Ergebnis verwerfen.
