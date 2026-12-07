@@ -6,6 +6,8 @@ Whisper läuft auf dem eigenen Mac, es gibt keine Cloud-Pflicht und keine Datenb
 
 Swift · SwiftUI · whisper.cpp · SQLite · yt-dlp · Ollama / OpenAI / OpenRouter / Venice
 <img width="1479" height="922" alt="grafik" src="https://github.com/user-attachments/assets/7251ad6c-fd39-4cab-a7ec-2c7d24da97fe" />
+<img width="829" height="839" alt="grafik" src="https://github.com/user-attachments/assets/02f613fe-3c84-4a6d-92b2-01639221951d" />
+
 ## Was die App kann
 
 | | |
