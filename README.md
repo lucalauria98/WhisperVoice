@@ -1,10 +1,11 @@
 # WhisperVoice
 
+
 **Native Mac-App, die Sprachnachrichten und YouTube-Videos lokal transkribiert und mit dem Transkript chatten lässt.**
 Whisper läuft auf dem eigenen Mac, es gibt keine Cloud-Pflicht und keine Datenbank im Netz.
 
 Swift · SwiftUI · whisper.cpp · SQLite · yt-dlp · Ollama / OpenAI / OpenRouter / Venice
-
+<img width="1479" height="922" alt="grafik" src="https://github.com/user-attachments/assets/7251ad6c-fd39-4cab-a7ec-2c7d24da97fe" />
 ## Was die App kann
 
 | | |
