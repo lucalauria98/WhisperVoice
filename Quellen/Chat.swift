@@ -23,6 +23,8 @@ final class ChatModell: ObservableObject {
     private let transkript: String
     private var chatID: Int64?
     private var aufgabe: Task<Void, Never>?
+    /// Wird bei „Neuer Chat“ erhöht: eine alte, noch endende Antwort fasst dann nichts mehr an.
+    private var generation = 0
 
     init(video: Video, datenbank: Datenbank, segmente: [Segment]) {
         self.video = video
@@ -117,6 +119,7 @@ final class ChatModell: ObservableObject {
         let antwortZeile = Zeile(rolle: "assistant", text: "")
         zeilen.append(antwortZeile)
         laeuft = true
+        let meine = generation
 
         // Kontext passend zur Länge (+ Platz für die Antwort). Ein zu großer Kontext
         // liefert bei Ollama je nach Speicher eine leere Antwort und ist langsamer.
@@ -129,6 +132,7 @@ final class ChatModell: ObservableObject {
             var fehlerText: String?
             do {
                 for try await teil in anbieter.antworten(modell: modell, nachrichten: nachrichten, kontext: kontext) {
+                    guard meine == generation else { return }
                     antwort += teil
                     setze(antwortZeile.id, antwort)
                 }
@@ -136,6 +140,7 @@ final class ChatModell: ObservableObject {
             } catch {
                 fehlerText = error.localizedDescription
             }
+            guard meine == generation else { return }
             if Task.isCancelled { fehlerText = nil }
             else if antwort.isEmpty, fehlerText == nil {
                 fehlerText = "Leere Antwort von \(info.name). Bei Ollama liegt das oft an zu wenig Speicher für den Kontext (hier \(kontext) Tokens) oder an einem Modell ohne Chat-Funktion."
@@ -157,7 +162,10 @@ final class ChatModell: ObservableObject {
     func stoppen() { aufgabe?.cancel() }
 
     func neuerChat() {
+        generation += 1
         stoppen()
+        aufgabe = nil
+        laeuft = false
         if let chat = chatID { try? datenbank.loescheNachrichten(chat: chat) }
         zeilen = []
     }
